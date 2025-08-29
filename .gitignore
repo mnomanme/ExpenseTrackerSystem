@@ -1,0 +1,58 @@
+#############################################
+# Root ignore file (backend + mobile + training)
+#############################################
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+
+# Node / general build (in case of future tooling)
+node_modules/
+dist/
+build/
+
+# Flutter / Dart (project-specific mobile_app/.gitignore still applies)
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+**/build/
+
+# Logs / temp
+*.log
+logs/
+tmp/
+temp/
+
+# Training artifacts (leave raw models tracked; ignore large intermediate dirs)
+model_training/data/raw/
+model_training/data/processed/
+model_training/outputs/
+model_training/onnx_out/
+model_training/layoutlmv3_cord_finetuned*/
+model_training/layoutlmv3_cord_outputs/
+model_training/layoutlmv3_cord_predictions*/
+
+# DO NOT ignore .onnx so they can be versioned (handled via Git LFS)
+# (If you decide to exclude them, add: *.onnx)
+
+# Secrets (adjust as needed)
+secrets.*
+*.key
+*.pem

@@ -1,0 +1,23 @@
+version: "3.8"
+services:
+  extractor:
+    build: .
+    container_name: expense-extractor
+    environment:
+      - SERVICE_PORT=8080
+      - LOG_LEVEL=INFO
+      - OCR_LANG=en
+      - MAX_IMAGE_MB=10
+      - CATEGORIES_VERSION=1
+      - MODELS_DIR=/app/models
+      - MOCK_MODE=0
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/app/models
+      # LayoutLMv3 ONNX + tokenizer (mounted into MODELS_DIR)
+      - ./model training/layoutlmv3_cord_finetuned_onnx/layoutlmv3_token_classification.onnx:/app/models/layoutlmv3_token_classification.onnx:ro
+      - ./model training/layoutlmv3_cord_finetuned_onnx/tokenizer_receipt_ner:/app/models/tokenizer_receipt_ner:ro
+      # Optional local processor to avoid network fetches
+      - ./model training/layoutlmv3_cord_finetuned/preprocessor_config.json:/app/models/layoutlmv3_processor/preprocessor_config.json:ro
+    restart: unless-stopped
