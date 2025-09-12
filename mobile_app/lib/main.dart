@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
             centerTitle: true,
             elevation: 0,
           ),
-          cardTheme: CardTheme(
+          cardTheme: CardThemeData(
             color: cs.surface,
             elevation: 0,
             margin: const EdgeInsets.all(8),
@@ -44,7 +44,7 @@ class MyApp extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           ),
           listTileTheme: ListTileThemeData(iconColor: cs.onSurfaceVariant),
-          dialogTheme: DialogTheme(shape: rounded(20)),
+          dialogTheme: DialogThemeData(shape: rounded(20)),
           snackBarTheme: SnackBarThemeData(
             backgroundColor: cs.inverseSurface,
             contentTextStyle: TextStyle(color: cs.onInverseSurface),
