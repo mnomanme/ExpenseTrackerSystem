@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+"""Export a fine‑tuned LayoutLMv3 token classifier to ONNX.
+
+Bundles the tokenizer and a `labels.txt` file alongside the ONNX graph so the
+runtime can build inputs and map label ids back to strings.
+"""
+
 import argparse
 import os
 from pathlib import Path
@@ -10,6 +16,7 @@ from onnxruntime.quantization import quantize_dynamic, QuantType
 
 
 def export_layoutlmv3_token_cls(ckpt_dir: str, onnx_out: str, opset: int = 17, quantize: bool = False):
+    """Export LayoutLMv3 token classification model to ONNX + tokenizer/labels."""
     ckpt_dir = Path(ckpt_dir)
     out_dir = Path(onnx_out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -109,6 +116,7 @@ def export_layoutlmv3_token_cls(ckpt_dir: str, onnx_out: str, opset: int = 17, q
 
 
 def main():
+    """CLI wrapper for exporting a fine-tuned LayoutLMv3 model to ONNX."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default="layoutlmv3_cord_finetuned", help="Path to fine-tuned model dir")
     ap.add_argument("--out", default="layoutlmv3_cord_finetuned_onnx", help="Output folder for ONNX")

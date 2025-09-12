@@ -1,3 +1,10 @@
+// Simple HTTP client for backend API calls used by the app.
+// Provides helpers for text and receipt-image extraction.
+//
+// Base URL resolution order:
+// 1) `--dart-define=BASE_URL=...` (compile-time define)
+// 2) Android emulator default `http://10.0.2.2:8080/v1`
+// 3) Localhost fallback `http://localhost:8080/v1`
 import 'dart:convert';
 import 'dart:io' show Platform;
 
@@ -14,6 +21,7 @@ class ApiClient {
   final String baseUrl;
 
   static String _resolveBaseUrl() {
+    // Prefer compile-time define, then platform-aware defaults
     if (_envBaseUrl.isNotEmpty) return _envBaseUrl;
     if (kIsWeb) return 'http://localhost:8080/v1';
     try {
@@ -22,6 +30,9 @@ class ApiClient {
     return 'http://localhost:8080/v1';
   }
 
+  /// Send free text to backend and parse as expenses.
+  ///
+  /// Throws [Exception] if the HTTP status is not 2xx.
   Future<BackendTextResponse> sendText(String text) async {
     final uri = Uri.parse('$baseUrl/extract/text');
     final resp = await http.post(
@@ -36,6 +47,10 @@ class ApiClient {
     throw Exception('Text API failed: ${resp.statusCode} ${resp.body}');
   }
 
+  /// Upload an image as multipart/form-data to extract line items.
+  ///
+  /// `bytes` are the raw file contents; filename is cosmetic but helps debugging.
+  /// Throws [Exception] if the HTTP status is not 2xx.
   Future<BackendReceiptResponse> sendReceiptBytes(List<int> bytes, {String fileName = 'receipt.jpg'}) async {
     final uri = Uri.parse('$baseUrl/extract/receipt');
     final req = http.MultipartRequest('POST', uri)

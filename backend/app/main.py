@@ -1,12 +1,16 @@
+"""FastAPI application bootstrap.
+
+- Creates the app instance and registers middleware/routers.
+- Exposes a simple `/healthz` endpoint that also surfaces model status
+  for quick diagnostics during local/dev runs.
+"""
+
 from fastapi import FastAPI
 from app.settings import settings
 from app.middleware import setup_cors, request_id_middleware
 from app.services.inference import ModelRegistry
 from app.routers.extract import router as extract_router
 from app.routers.admin import router as admin_router
-from app.routers.version import router as version_router
-from app.routers.debug import router as debug_router
-from app.routers.ner_debug import router as ner_debug_router
 
 app = FastAPI(title="Expense Extractor API", version="v1")
 

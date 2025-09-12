@@ -1,7 +1,16 @@
+"""Centralized service configuration using Pydantic settings.
+
+Values can be overridden via environment variables (see field aliases).
+"""
+
 from pydantic_settings import BaseSettings
 from pydantic import Field
 
 class Settings(BaseSettings):
+    """Runtime configuration with env-var aliases.
+
+    Example: `SERVICE_PORT=9090` will override `service_port`.
+    """
     service_port: int = Field(8080, alias="SERVICE_PORT")
     log_level: str = Field("INFO", alias="LOG_LEVEL")
     ocr_lang: str = Field("en", alias="OCR_LANG")

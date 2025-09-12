@@ -1,3 +1,9 @@
+// Insights screen: simple monthly pie and breakdown by category.
+//
+// Notes:
+// - Month navigation updates an in-memory filter; data is fetched from the
+//   local DB on refresh.
+// - The pie chart is purely illustrative; numbers are shown precisely in the list.
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -194,4 +200,3 @@ class _InsightsScreenState extends State<InsightsScreen> {
     );
   }
 }
-

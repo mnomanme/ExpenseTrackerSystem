@@ -1,3 +1,9 @@
+"""Admin and model management endpoints.
+
+Useful during development to inspect model state and trigger reloads
+without restarting the server.
+"""
+
 from fastapi import APIRouter
 from app.services.inference import registry_singleton
 

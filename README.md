@@ -41,22 +41,12 @@ model_training/    # Training and ONNX export utilities
 # From repository root
 cd backend
 # Build and start API server at http://localhost:8080
-docker compose up --build
+docker compose up --build -d
 ```
 
 Notes:
 - `backend/models` is mounted into the container as `/app/models` (see compose file). Ensure the three ONNX files and tokenizer directories are present there.
 - Health check: http://localhost:8080/healthz
-
-## Running the backend locally (without Docker)
-
-```bash
-# macOS/Linux example
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -r requirements.txt
 
 # Optional: configure via environment variables
 export SERVICE_PORT=8080
@@ -133,7 +123,3 @@ See `backend/app/settings.py` for defaults and environment variable names:
 - When adding or updating ONNX files, keep them tracked by LFS (`*.onnx` is configured in `.gitattributes`).
 - If Docker volume paths involve spaces, quote them or prefer the existing `backend/models` mount.
 - PaddleOCR may require system libraries when running outside Docker; Dockerfile already installs them for the container.
-
-## License
-
-Specify your project license here (e.g., MIT). If reusing models or datasets, ensure their licenses allow your use.

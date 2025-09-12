@@ -1,3 +1,6 @@
+// Entry point with a light Material 3 theme setup.
+// The theme is defined programmatically to avoid a large theme file and
+// to make it easy to tweak shapes/colors in one place.
 import 'package:flutter/material.dart';
 
 import 'screens/home_screen.dart';
@@ -15,6 +18,7 @@ class MyApp extends StatelessWidget {
     final light = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light);
     final dark = ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark);
 
+    // Helper for consistent rounded corners across components
     RoundedRectangleBorder rounded([double r = 16]) => RoundedRectangleBorder(borderRadius: BorderRadius.circular(r));
 
     ThemeData themed(ColorScheme cs) => ThemeData(

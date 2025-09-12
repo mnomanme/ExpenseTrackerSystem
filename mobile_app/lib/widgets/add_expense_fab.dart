@@ -1,3 +1,9 @@
+// Floating action button that offers three ways to add expenses:
+// - Upload receipt image (backend OCR)
+// - Send free text (backend NER)
+// - Manual entry
+//
+// The popup menu avoids a large bottom sheet while keeping options discoverable.
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -12,8 +18,8 @@ class AddExpenseFab extends StatelessWidget {
   const AddExpenseFab({super.key, required this.onSaved});
 
   Future<void> _handleReceipt(BuildContext context) async {
-  if (!context.mounted) return;
-  final source = await showModalBottomSheet<ImageSource>(
+    if (!context.mounted) return;
+    final source = await showModalBottomSheet<ImageSource>(
       context: context,
       builder: (_) => SafeArea(
         child: Wrap(children: [
@@ -38,8 +44,22 @@ class AddExpenseFab extends StatelessWidget {
 
     final bytes = await x.readAsBytes();
     final api = ApiClient();
+    bool loaderShown = false;
     try {
+      // Show a blocking loader while backend processes the receipt
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const _BlockingLoader(message: 'Processing receipt…'),
+      );
+      loaderShown = true;
+
       final resp = await api.sendReceiptBytes(bytes, fileName: x.name);
+
+      if (loaderShown && context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        loaderShown = false;
+      }
       if (!context.mounted) return;
       final saved = await showDialog<bool>(
         context: context,
@@ -47,6 +67,10 @@ class AddExpenseFab extends StatelessWidget {
       );
       if (saved == true) onSaved();
     } catch (e) {
+      if (loaderShown && context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        loaderShown = false;
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Upload failed: $e')));
       }
@@ -77,6 +101,7 @@ class AddExpenseFab extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               StatefulBuilder(builder: (context, setS) {
+                // Small inline stateful dropdown to avoid a separate widget
                 return DropdownButton<String>(
                   value: category,
                   items: const [
@@ -137,6 +162,39 @@ class AddExpenseFab extends StatelessWidget {
           PopupMenuItem(value: 2, child: ListTile(leading: Icon(Icons.chat_bubble_outline), title: Text('Send text'))),
           PopupMenuItem(value: 3, child: ListTile(leading: Icon(Icons.add_circle_outline), title: Text('Add manually'))),
         ],
+      ),
+    );
+  }
+}
+
+class _BlockingLoader extends StatelessWidget {
+  const _BlockingLoader({required this.message});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 28,
+              width: 28,
+              child: CircularProgressIndicator(color: cs.primary, strokeWidth: 3),
+            ),
+            const SizedBox(width: 16),
+            Flexible(
+              child: Text(
+                message,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

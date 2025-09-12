@@ -1,3 +1,9 @@
+"""Prepare synthetic/ingested datasets for chat NER training.
+
+Reads (optional) CORD/SROIE resources when present, otherwise generates
+synthetic rows. Produces CONLL files under data/processed/.
+"""
+
 import os, json, re, random, glob, pathlib
 from pathlib import Path
 
@@ -31,6 +37,7 @@ MERCHANT_VOCAB = ["Walmart","Target","Costco","7-Eleven","Local Mart","Uber","Do
 DATE_WORDS = ["today","yesterday","last night","last week","on 2025-07-10","on 7/10","this morning"]
 
 def conll_write(path, samples):
+    """Write token/label pairs to a simple two-column CONLL format."""
     with open(path, "w", encoding="utf-8") as f:
         for toks, labs in samples:
             for t,l in zip(toks, labs):
@@ -38,6 +45,7 @@ def conll_write(path, samples):
             f.write("\n")
 
 def simple_tokenize(text):
+    """Crude tokenizer matching amounts, words, and punctuation as separate tokens."""
     # Split $ and numbers separately; keep words & punctuation distinct
     return re.findall(
         r"\$|[0-9]+(?:\.[0-9]{1,2})|[A-Za-z][A-Za-z0-9\-]*|##[A-Za-z]+|[^\sA-Za-z0-9]",
@@ -45,6 +53,7 @@ def simple_tokenize(text):
     )
 
 def tag_span(tokens, start_idx, end_idx, prefix):
+    """Apply BIO tags to a token span in place (helper for data gen)."""
     # apply B-/I- tags for range [start_idx, end_idx)
     tags = ["O"] * len(tokens)
     for i in range(start_idx, end_idx):
@@ -52,6 +61,7 @@ def tag_span(tokens, start_idx, end_idx, prefix):
     return tags
 
 def merge_tags(base, new):
+    """Merge two BIO tag sequences, preferring non-O tags from `new`."""
     # prefer non-O from new
     return [n if n != "O" else b for b,n in zip(base,new)]
 
@@ -180,6 +190,7 @@ def try_ingest_sroie():
     return items
 
 def to_chat_samples(rows, limit=None):
+    """Create simple chat-style sentences and tags from item rows."""
     # rows: dicts with keys item, amount, merchant?, date?
     OUT = []
     cnt = 0
@@ -278,6 +289,7 @@ def to_chat_samples(rows, limit=None):
     return OUT
 
 def synth(seed=777, n=4000):
+    """Generate synthetic item rows for bootstrapping when datasets are absent."""
     random.seed(seed)
     items = ["eggs","toilet cleaner","rice 3kg","detergent","bread","apples","coffee beans","shampoo","toothpaste","burger meal"]
     merchants = ["Walmart","Target","Costco","7-Eleven","Local Mart","Uber","DoorDash"]
@@ -292,6 +304,7 @@ def synth(seed=777, n=4000):
     return OUT
 
 def main():
+    """Entry point: prepare data, split train/val/test, and write CONLL files."""
     rows = []
     cord_rows = try_ingest_cord()
     sroie_rows = try_ingest_sroie()

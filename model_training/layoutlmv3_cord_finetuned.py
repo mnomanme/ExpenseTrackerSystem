@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""
-Train LayoutLMv3 on the CORD dataset for receipt token classification.
-Assumes CORD dataset folders exist under ./data/cord/{train,dev,test}/json + image.
-Works with Python >= 3.12 and transformers >= 4.39.
+"""Fine-tune LayoutLMv3 on CORD for receipt token classification.
 
-Usage:
-    python train_layoutlmv3_cord.py
+Assumes CORD dataset structure at ./data/raw/cord/CORD/{train,dev,test}/{json,image}.
+Saves both the model and processor for downstream ONNX export.
 """
 
 import os
@@ -84,6 +81,7 @@ class CordDataset(Dataset):
         return len(self.entries)
 
     def __getitem__(self, idx: int):
+        """Return one encoded example (image + words + boxes + labels)."""
         data, img_path = self.entries[idx]
         words: List[str] = []
         bboxes: List[List[int]] = []
@@ -138,6 +136,7 @@ class CordDataset(Dataset):
 
 
 def main():
+    """Train and persist a LayoutLMv3 model + processor on CORD."""
     # Prefer Apple Silicon (MPS) when available for speed
     use_mps = torch.backends.mps.is_available()
     if use_mps:

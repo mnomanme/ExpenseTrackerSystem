@@ -8,7 +8,7 @@ Models produced:
 
 ## TL;DR
 ```bash
-cd "model training"
+cd "model_training"
 bash pipeline.sh
 ```
 Artifacts land in `dist/` ready to copy into backend `models/`.

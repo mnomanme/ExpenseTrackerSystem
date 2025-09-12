@@ -1,3 +1,10 @@
+"""Low-level ONNX wrappers and helper utilities.
+
+Contains minimal, dependency-light wrappers around exported ONNX models
+and tokenizers, plus utilities used by the routers to post-process
+inference outputs (merging tokens, simple binding, etc.).
+"""
+
 from typing import List, Dict, Any, Tuple, Optional
 import numpy as np
 import onnxruntime as ort
@@ -8,7 +15,11 @@ import io
 
 
 class ONNXTextClassifier:
-    """Simple ONNX text classifier wrapper returning top-k labels with probabilities."""
+    """Simple ONNX text classifier wrapper returning top-k label indices.
+
+    The `ModelRegistry` maps returned indices back to human-readable labels
+    based on `label_map.json` ordering.
+    """
     def __init__(self, onnx_path: str, tokenizer_dir: str, id2label: List[str]):
         self.sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
         self.tok = AutoTokenizer.from_pretrained(tokenizer_dir, use_fast=True)
@@ -66,6 +77,7 @@ class ONNXTextClassifier:
         return [(int(i), float(probs[i])) for i in top_idx]
 
 class ONNXTokenClassifier:
+    """Token-level NER wrapper for conversational text inputs."""
     def __init__(self, onnx_path: str, tokenizer_dir: str, id2label: List[str]):
         self.sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
         # Use the same tokenizer class used in training/export (e.g., DistilBERT)
@@ -88,6 +100,12 @@ class ONNXTokenClassifier:
             raise
 
     def predict_entities(self, text: str) -> List[Dict[str, Any]]:
+        """Run token classification and return merged entity spans.
+
+        Special tokens and artifacts are filtered out; `ITEM` tokens are de-
+        wordpieced (`##`) and adjacent `ITEM` tokens merged for downstream
+        binding.
+        """
         enc = self.tok(
             text,
             return_tensors="np",
@@ -226,6 +244,7 @@ class ONNXLayoutLMv3ReceiptNER:
         return [xmin, ymin, xmax, ymax]
 
     def predict_entities_from_image(self, image_bytes: bytes, ocr_blocks: List[Dict[str, Any]], max_length: int = 512) -> List[Dict[str, Any]]:
+        """Run LayoutLMv3 ONNX on an image + OCR blocks and return entity spans."""
         if not image_bytes or not ocr_blocks:
             return []
         image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
@@ -325,6 +344,7 @@ class ONNXLayoutLMv3ReceiptNER:
         return cleaned
 
 def _safe_float(x, default=0.0):
+    """Best-effort float conversion with default on failure."""
     try:
         if x is None:
             return default
@@ -333,12 +353,14 @@ def _safe_float(x, default=0.0):
         return default
     
 def _is_special_text(t: str) -> bool:
+    """Heuristic check for special token text such as [CLS]/[SEP]."""
     t = (t or "").strip()
     if t in {"[CLS]", "[SEP]", "[PAD]"}:
         return True
     return (len(t) >= 2 and t[0] == "[" and t[-1] == "]")
 
 def _merge_adjacent_items(entities):
+    """Merge consecutive ITEM entities into a single span."""
     merged = []
     buf = None
 
@@ -365,8 +387,9 @@ def _merge_adjacent_items(entities):
 
 def bind_items(entities):
     """
-    Greedy binding: for each ITEM (in order), take the next unused AMOUNT if available;
-    else try previous; else 0.0. Also return first MERCHANT/DATE if present.
+    Greedy binding: for each ITEM (in order), take the next unused AMOUNT if
+    available; else first unused anywhere. Also return first MERCHANT/DATE if
+    present. This is intentionally simple and fast; routers add extra guards.
     """
     # De-dup and keep order
     items = [e for e in entities if e["label"] == "ITEM"]

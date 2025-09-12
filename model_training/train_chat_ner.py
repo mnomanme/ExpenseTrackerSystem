@@ -1,3 +1,9 @@
+"""Lightweight training script for conversational NER (chat extraction).
+
+Trains a token classification model on CONLL-style data produced by
+`prep_data.py` and saves a ready-to-export checkpoint.
+"""
+
 import argparse, os, sys
 from transformers import AutoTokenizer, AutoModelForTokenClassification, TrainingArguments, Trainer, DataCollatorForTokenClassification
 import numpy as np
@@ -5,6 +11,7 @@ from datasets import Dataset
 from seqeval.metrics import f1_score, precision_score, recall_score, accuracy_score
 
 def read_conll(path):
+    """Read a simple two-column CONLL file into sentence/tag lists."""
     sentences, tags = [], []
     with open(path, "r", encoding="utf-8") as f:
         sent, tag_seq = [], []
@@ -24,6 +31,7 @@ def read_conll(path):
     return sentences, tags
 
 def align_labels(tokenizer, words, labels, label2id, max_len=128):
+    """Tokenize words and align BIO labels to the resulting wordpieces."""
     tokenized_inputs = tokenizer(words, is_split_into_words=True, truncation=True, padding="max_length", max_length=max_len)
     word_ids = tokenized_inputs.word_ids()
     label_ids = []
@@ -42,6 +50,7 @@ def align_labels(tokenizer, words, labels, label2id, max_len=128):
     return tokenized_inputs
 
 def main():
+    """Train and evaluate a token classification model; save the best checkpoint."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--train", required=True)
     ap.add_argument("--val", required=True)

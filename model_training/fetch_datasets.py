@@ -1,3 +1,8 @@
+"""Fetch CORD/SROIE datasets via direct URL, Google Drive, or Kaggle.
+
+Creates a predictable `data/raw/` layout so `prep_data.py` can ingest it.
+"""
+
 import argparse, os, sys, shutil, zipfile, tarfile, tempfile, pathlib, subprocess
 from pathlib import Path
 import requests
@@ -9,6 +14,7 @@ SROIE_DIR = RAW / "sroie"
 RAW.mkdir(parents=True, exist_ok=True)
 
 def _download(url: str, out_path: Path):
+    """Stream a HTTP download to disk (naive helper)."""
     with requests.get(url, stream=True, timeout=60) as r:
         r.raise_for_status()
         with open(out_path, "wb") as f:
@@ -17,6 +23,7 @@ def _download(url: str, out_path: Path):
                     f.write(chunk)
 
 def _extract(archive: Path, dest: Path):
+    """Extract .zip/.tar(.gz) archives to a destination directory."""
     dest.mkdir(parents=True, exist_ok=True)
     if archive.suffix in [".zip"]:
         with zipfile.ZipFile(archive, "r") as z:

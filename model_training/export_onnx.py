@@ -1,8 +1,14 @@
+"""Export trained chat NER checkpoint to ONNX + tokenizer/labels.
+
+Produces a minimal bundle consumable by the backend.
+"""
+
 import argparse, os, sys, torch, shutil
 from transformers import AutoTokenizer, AutoModelForTokenClassification
 from onnxruntime.quantization import quantize_dynamic, QuantType
 
 def export_ner(ckpt_dir, onnx_out):
+    """Export token classification model to ONNX and write tokenizer/labels."""
     tok = AutoTokenizer.from_pretrained(ckpt_dir, use_fast=True)
     model = AutoModelForTokenClassification.from_pretrained(ckpt_dir)
     dummy = tok("sample text for ner", return_tensors="pt")
@@ -29,6 +35,7 @@ def export_ner(ckpt_dir, onnx_out):
             f.write(id2label[i] + "\n")
 
 def main():
+    """CLI wrapper for exporting chat NER to ONNX."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--ner_ckpt", required=True)
     ap.add_argument("--onnx_out", required=True)

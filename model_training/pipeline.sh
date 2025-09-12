@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Unified, idempotent training/export pipeline used by README quick start.
+#
+# Stages: venv -> deps -> optional fetch -> prep -> train -> export -> dist
 set -euo pipefail
 
 echo "[pipeline] Unified receipt model training starting"

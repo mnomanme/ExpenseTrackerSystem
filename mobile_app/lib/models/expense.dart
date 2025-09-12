@@ -1,4 +1,8 @@
-
+// Core models representing line items, suggestions, and stored expenses.
+//
+// These are thin POJOs with from/to JSON helpers so that the same models can be
+// used to render API responses and to store local data in SQLite.
+/// Category prediction with a probability-like confidence in [0,1].
 class CategorySuggestionModel {
   final String category;
   final double confidence;
@@ -16,6 +20,7 @@ class CategorySuggestionModel {
       };
 }
 
+/// One detected expense line item (description + amount + optional metadata).
 class LineItemModel {
   final String raw;
   final double amount;
@@ -51,6 +56,7 @@ class LineItemModel {
       };
 }
 
+/// Persisted expense used by the app (local SQLite).
 class ExpenseEntity {
   final int? id;
   final DateTime date; // when saved
@@ -86,6 +92,7 @@ class ExpenseEntity {
       );
 }
 
+/// Minimal shape of backend response for `/extract/text`.
 class BackendTextResponse {
   final List<LineItemModel> lineItems;
   BackendTextResponse({required this.lineItems});
@@ -97,6 +104,7 @@ class BackendTextResponse {
       );
 }
 
+/// Reuses the same shape for receipt extraction (we only use lineItems in-app).
 class BackendReceiptResponse extends BackendTextResponse {
   BackendReceiptResponse({required super.lineItems});
 

@@ -1,3 +1,10 @@
+// Minimal SQLite wrapper for local persistence of confirmed expenses.
+//
+// Schema:
+//   expenses(id INTEGER PK AUTOINCREMENT, date TEXT ISO8601, category TEXT,
+//            amount REAL, description TEXT)
+//
+// Note: This DB is per-device only; no sync or migrations are implemented.
 import 'dart:async';
 
 import 'package:path/path.dart' as p;

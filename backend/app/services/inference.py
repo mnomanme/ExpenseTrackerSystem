@@ -1,3 +1,9 @@
+"""Model registry for ONNX sessions and tokenizers.
+
+This module is the single place that knows how to locate model artifacts on
+disk, validate them, and expose thin prediction helpers for the routers.
+"""
+
 import os, json
 from typing import Dict, List, Optional
 import onnxruntime as ort
@@ -5,6 +11,11 @@ from app.services.infer_utils import ONNXTextClassifier, ONNXTokenClassifier, ON
 from app.settings import settings
 
 class ModelRegistry:
+    """Load and manage ONNX models used by the API.
+
+    The registry reports a structured `status()` payload to help callers
+    understand what is loaded and what is missing or failed.
+    """
     def __init__(self, models_dir: str = None):
         # Allow overriding via settings; default to container path
         if models_dir is None:
@@ -19,6 +30,11 @@ class ModelRegistry:
         self._load()
 
     def _load(self):
+        """(Re)load model sessions and collect non-fatal errors.
+
+        Missing models are recorded in `self._errors` so `/models/status` can
+        surface actionable messages without hard failing app startup.
+        """
         self._sessions.clear()
         self._errors.clear()
         self._labels = []
@@ -117,10 +133,12 @@ class ModelRegistry:
             )
 
     def reload(self):
+        """Reload models from disk (used by admin endpoint)."""
         self._load()
         return self.status()
 
     def status(self):
+        """Return a serializable summary of current model state."""
         return {
             "models_dir": self.models_dir,
             "loaded": list(self._sessions.keys()),
@@ -140,9 +158,7 @@ class ModelRegistry:
 
     def labels(self): return self._labels
     def classify_topk(self, text: str, k: int = 3):
-        """
-        Predict top-k categories using ONNX model and reverse lookup from label_map.json
-        """
+        """Predict top-k categories using ONNX + `label_map.json` mapping."""
         if not self._cat or not self._labels:
             return []
         # run ONNX classifier

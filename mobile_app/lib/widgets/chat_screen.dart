@@ -1,3 +1,7 @@
+// Simple chat-like UI to send free text to the backend and confirm items.
+//
+// The messages are ephemeral (not persisted) and exist just to provide quick
+// feedback before the user confirms/saves the detected items.
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -40,6 +44,7 @@ class _ChatScreenState extends State<ChatScreen> {
         builder: (_) => ConfirmDialog(items: resp.lineItems),
       );
       if (saved == true && mounted) {
+        // Provide positive feedback after committing to the local DB
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved to local database')));
       }
     } catch (e) {

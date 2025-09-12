@@ -15,9 +15,4 @@ services:
       - "8080:8080"
     volumes:
       - ./models:/app/models
-      # LayoutLMv3 ONNX + tokenizer (mounted into MODELS_DIR)
-      - ./model training/layoutlmv3_cord_finetuned_onnx/layoutlmv3_token_classification.onnx:/app/models/layoutlmv3_token_classification.onnx:ro
-      - ./model training/layoutlmv3_cord_finetuned_onnx/tokenizer_receipt_ner:/app/models/tokenizer_receipt_ner:ro
-      # Optional local processor to avoid network fetches
-      - ./model training/layoutlmv3_cord_finetuned/preprocessor_config.json:/app/models/layoutlmv3_processor/preprocessor_config.json:ro
     restart: unless-stopped

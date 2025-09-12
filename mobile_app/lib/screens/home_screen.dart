@@ -1,3 +1,9 @@
+// Home screen: shows saved expenses grouped by day and entry actions.
+//
+// Key behaviors:
+// - Pull-to-refresh fetches from the local DB
+// - Swipe-to-delete with UNDO via SnackBar
+// - Groups expenses by date for a compact overview
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -39,10 +45,12 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        // Provide a clear affordance to undo the deletion
         content: Text('Deleted "${e.description}"'),
         action: SnackBarAction(
           label: 'UNDO',
           onPressed: () async {
+            // Re-create the row with a fresh timestamp so it sorts to “today”
             await ExpenseDb.instance.insert(
               removed.copyWith(id: null, date: DateTime.now()),
             );
@@ -157,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ),
+                      // Expand latest groups by default for convenience
                       initiallyExpanded: true,
                       childrenPadding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
                       children: [
